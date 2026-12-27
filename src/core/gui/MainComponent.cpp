@@ -417,7 +417,7 @@ struct MainComponent::Impl : private juce::Timer {
 	}
 
 	void populateBankCombo() {
-		bankCombo_.clear();
+		bankCombo_.clear(juce::NotificationType::dontSendNotification); // else the current preset is loaded again
 		bool foundUser {false};
 		bool foundFactory {false};
 		for (const auto &bank : PresetController::getPresetBanks()) {
@@ -493,7 +493,7 @@ struct MainComponent::Impl : private juce::Timer {
 	static void openFile(const juce::String &title, const char *filters, const std::function<void(const char *)> &handler) {
 		auto cwd = juce::File::getSpecialLocation(juce::File::userMusicDirectory);
 		auto chooser = new juce::FileChooser(title, cwd, filters);
-		chooser->launchAsync(juce::FileBrowserComponent::openMode, [chooser, handler] (const auto &) {
+		chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [chooser, handler] (const auto &) {
 			auto results = chooser->getResults();
 			if (!results.isEmpty())
 				handler(results[0].getFullPathName().toRawUTF8());

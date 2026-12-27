@@ -71,7 +71,7 @@ TuningMap::noteToPitch		(int note) const
 	assert(note >= 0 && note < 128);
 	assert(!mapping.empty());
 
-	size_t mapSize = mapping.size();
+	int mapSize = (int) mapping.size();
 
 	int nRepeats = (note - zeroNote) / mapSize;
 	int mapIndex = (note - zeroNote) % mapSize;
@@ -86,7 +86,7 @@ TuningMap::noteToPitch		(int note) const
 
 	int scaleDegree = nRepeats * mapRepeatInc + mapping[mapIndex];
 
-	size_t scaleSize = scale.size();
+	int scaleSize = (int) scale.size();
 
 	int nOctaves = scaleDegree / scaleSize;
 	int scaleIndex = scaleDegree % scaleSize;
@@ -109,10 +109,21 @@ parseScalaLine(const std::string & line)
 	std::istringstream iss(line);
 	if (line.find('.') == std::string::npos)
 	{ // treat as ratio
-		long n, d;
+		long n, d = 1;
 		char slash;
-		iss >> n >> slash >> d;
-		if (iss.fail() || slash != '/' || n <= 0 || d <= 0)
+		iss >> n;
+		if (!iss.fail() && iss >> slash) // "2" alone is 2/1, what follows a number is a comment
+		{
+			if (slash == '/')
+				iss >> d;
+			else
+				iss.clear();
+		}
+		else if (iss.eof() && n > 0)
+		{
+			iss.clear();
+		}
+		if (iss.fail() || n <= 0 || d <= 0)
 		{
 			return -1;
 		}
@@ -134,6 +145,12 @@ int
 TuningMap::loadScale		(const std::string & filename)
 {
 	std::ifstream file(filename.c_str());
+	return loadScale(file, filename);
+}
+
+int
+TuningMap::loadScale		(std::istream & file, const std::string & filename)
+{
 	std::string line;
 
 	bool gotDesc = false;
@@ -158,13 +175,17 @@ TuningMap::loadScale		(const std::string & filename)
 		{
 			std::istringstream iss(line);
 			iss >> scaleSize;
-			if (scaleSize < 0)
+			if (iss.fail() || scaleSize < 1)
 			{
 				return -1;
 			}
 		}
 		else
+		{
 			newScale.push_back(parseScalaLine(line));
+			if (!(newScale.back() > 0 && std::isfinite(newScale.back())))
+				return -1;
+		}
 	}
 
 	if (!gotDesc || (int) newScale.size() != scaleSize)
@@ -187,6 +208,23 @@ int
 TuningMap::loadKeyMap		(const std::string & filename)
 {
 	std::ifstream file(filename.c_str());
+	return loadKeyMap(file, filename);
+}
+
+int
+TuningMap::loadKeyMap		(std::istream & file, const std::string & filename)
+{
+	// A map that can't be read must not leave a part of it behind
+	TuningMap copy(*this);
+	int result = copy.parseKeyMap(file, filename);
+	if (result == 0)
+		*this = copy;
+	return result;
+}
+
+int
+TuningMap::parseKeyMap		(std::istream & file, const std::string & filename)
+{
 	std::string line;
 
 	int mapSize = -1;
@@ -198,9 +236,6 @@ TuningMap::loadKeyMap		(const std::string & filename)
 	int newMapRepeatInc = -1;
 	std::vector<int> newMapping;
 
-	// It makes more sense to manipulate the ActiveRange array directly instead of creating
-	// a temporary container and pointing the actual array to it at the end because
-	// doing so would require dynamic memory allocation.
 	bool rangeDeclared = false;
 	for (int i = 0; i < 128; i++)
 		activeRange[i] = false;
@@ -237,7 +272,7 @@ TuningMap::loadKeyMap		(const std::string & filename)
 		else if (mapSize < 0)
 		{
 			iss >> mapSize;
-			if (iss.fail() || mapSize < 0)
+			if (iss.fail() || mapSize < 0 || mapSize > 128)
 				return -1;
 		}
 		else if (firstNote < 0)
@@ -273,7 +308,7 @@ TuningMap::loadKeyMap		(const std::string & filename)
 		else if (newMapRepeatInc < 0)
 		{
 			iss >> newMapRepeatInc;
-			if (iss.fail() || newMapRepeatInc < 0)
+			if (iss.fail() || newMapRepeatInc < 0 || newMapRepeatInc > 1000000)
 				return -1;
 		}
 		else if (tolower(line[i]) == 'x')
@@ -282,7 +317,7 @@ TuningMap::loadKeyMap		(const std::string & filename)
 		{
 			int mapEntry;
 			iss >> mapEntry;
-			if (iss.fail() || mapEntry < 0)
+			if (iss.fail() || mapEntry < 0 || mapEntry > 1000000)
 				return -1;
 			newMapping.push_back(mapEntry);
 		}
@@ -301,6 +336,8 @@ TuningMap::loadKeyMap		(const std::string & filename)
 		mapRepeatInc = 1;
 		mapping.clear();
 		mapping.push_back(0);
+		if (!rangeDeclared)
+			activateRange(0, 127);
 		updateBasePitch();
 		return 0;
 	}
@@ -330,6 +367,7 @@ TuningMap::loadKeyMap		(const std::string & filename)
 	if (!rangeDeclared) // Will default to a full active range if none are declared.
 		activateRange(0, 127);
 
+	keyMapFile = filename;
 	mapping = newMapping;
 	updateBasePitch();
 	return 0;

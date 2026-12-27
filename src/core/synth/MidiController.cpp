@@ -192,6 +192,7 @@ MidiController::controller_change(unsigned char cc, unsigned char value)
 		case MIDI_CC_RESET_ALL_CONTROLLERS:
 			// https://web.archive.org/web/20160105110518/http://www.midi.org/techspecs/rp15.php
 			_handler->HandleMidiPitchWheel(0);
+			_handler->HandleMidiSustainPedal(0);
 			break;
 		case MIDI_CC_ALL_NOTES_OFF:
 			if (value == 0)

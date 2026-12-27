@@ -37,7 +37,8 @@ revmodel::revmodel()
 
 void revmodel::setrate(int rate)
 {
-    assert(rate <= TUNING_MAX_SAMPLE_RATE);
+    if (rate > TUNING_MAX_SAMPLE_RATE)
+        rate = TUNING_MAX_SAMPLE_RATE; // the size of the buffers
 
     combL[0].setbuffer(bufcombL1, TUNING(combtuningL1, rate));
     combR[0].setbuffer(bufcombR1, TUNING(combtuningR1, rate));

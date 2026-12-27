@@ -22,6 +22,7 @@
 #ifndef _TUNINGMAP_H
 #define _TUNINGMAP_H
 
+#include <istream>
 #include <string>
 #include <vector>
 
@@ -43,7 +44,9 @@ public:
 		// Default is 12-equal, standard mapping
 
 	int	loadScale		(const std::string & filename);
+	int	loadScale		(std::istream & file, const std::string & filename);
 	int	loadKeyMap		(const std::string & filename);
+	int	loadKeyMap		(std::istream & file, const std::string & filename);
 	// Both return 0 on success
 
 	void	defaultScale		();
@@ -76,6 +79,7 @@ private:
 	double			basePitch;
 	void			updateBasePitch		();
 	void			activateRange(int min, int max); // Activates the given ranges inclusively.
+	int			parseKeyMap		(std::istream & file, const std::string & filename);
 };
 
 #endif

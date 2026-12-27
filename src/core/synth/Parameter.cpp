@@ -130,7 +130,7 @@ Parameter::addObserver(Observer *observer, bool notify)
 void
 Parameter::setValue(float value, Observer *sender)
 {
-	if (value == _value) return;
+	if (value == _value || !std::isfinite(value)) return;
 	
 	float newValue = std::min(std::max(value, _spec.min), _spec.max);
 
@@ -255,7 +255,8 @@ Parameter::valueFromString(const std::string &str)
 	std::istringstream istr(str);
 	istr.imbue(std::locale::classic());
 	float value = m::nan;
-	istr >> value;
+	if (!(istr >> value) && value == 0.f)
+		return m::nan; // not a number
 	return value;
 }
 
@@ -380,7 +381,7 @@ bool Parameter::textFromValue(float value, char *text, size_t size)
 bool Parameter::valueFromText(const char *text, float *output)
 {
 	std::istringstream istr(text);
-	istr.imbue(std::locale("")); // use user's locale
+	istr.imbue(std::locale::classic());
 
 	float value;
 	if (!(istr >> value))

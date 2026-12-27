@@ -335,7 +335,8 @@ static bool readBankFile(const char *filename, Preset *presets)
 
 			static char preset_prefix[] = "<preset> <name> ";
 			if (strncmp(line_ptr, preset_prefix, sizeof(preset_prefix) - 1) == 0) {
-				assert(preset_index < 127);
+				if (preset_index >= PresetController::kNumPresets - 1)
+					break;
 				presets[++preset_index] = Preset(std::string(line_ptr + sizeof(preset_prefix) - 1));
 			}
 
@@ -343,7 +344,7 @@ static bool readBankFile(const char *filename, Preset *presets)
 			if (strncmp(line_ptr, parameter_prefix, sizeof(parameter_prefix) - 1) == 0) {
 				char *ptr = line_ptr + sizeof(parameter_prefix) - 1;
 				char *sep = strchr(ptr, ' ');
-				if (sep) {
+				if (sep && preset_index >= 0 && parameter_index_from_name(std::string(ptr, sep - ptr).c_str()) >= 0) {
 					Preset &preset = presets[preset_index];
 					Parameter &param = preset.getParameter(std::string(ptr, sep - ptr));
 					float fval = float_from_string(sep + 1);

@@ -16,10 +16,12 @@ void comb::setbuffer(float *buf, int size)
 {
 	buffer = buf; 
 	bufsize = size;
+	bufidx = 0;
 }
 
 void comb::mute()
 {
+	filterstore = 0;
 	for (int i=0; i<bufsize; i++)
 		buffer[i]=0;
 }

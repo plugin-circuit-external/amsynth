@@ -63,7 +63,7 @@ Preset::isEqual(const Preset &rhs)
 	for (int i = 0; i < kAmsynthParameterCount; i++) {
 		if (isParameterLocked(i))
 			continue;
-		if (getParameter(i).getNormalisedValue() != rhs.getParameter(i).getNormalisedValue())
+		if (std::abs(getParameter(i).getNormalisedValue() - rhs.getParameter(i).getNormalisedValue()) > 1e-5f) // files have 6 digits
 			return false;
 	}
 	return getName() == rhs.getName();
@@ -125,17 +125,16 @@ Preset::fromString(const std::string &str)
 	if (buffer == "<preset>") {
 		stream >> buffer;
 		
-		//get the preset's name
-		stream >> buffer;
+		//get the preset's name: the rest of the line, which may be empty
 		std::string presetName;
-		presetName += buffer;
+		std::getline(stream, presetName);
+		if (!presetName.empty() && presetName.front() == ' ')
+			presetName.erase(0, 1);
+		while (!presetName.empty() && presetName.back() == '\r')
+			presetName.pop_back();
+		setName(presetName);
+		buffer.clear();
 		stream >> buffer;
-		while (buffer != "<parameter>") {
-			presetName += " ";
-			presetName += buffer;
-			stream >> buffer;
-		}
-		setName(presetName); 
 		
 		//get the parameters
 		while (buffer == "<parameter>") {
@@ -143,8 +142,9 @@ Preset::fromString(const std::string &str)
 			stream >> buffer;
 			name = buffer;
 			stream >> buffer;
-			if (name!="unused")
+			if (parameter_index_from_name(name.c_str()) >= 0)
 				getParameter(name).setValue(Parameter::valueFromString(buffer));
+			buffer.clear();
 			stream >> buffer;
 		}
 	};

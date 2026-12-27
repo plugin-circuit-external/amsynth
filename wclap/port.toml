@@ -1,0 +1,31 @@
+title = "amsynth"
+description = "Virtual analog synthesizer with two oscillators, a filter, distortion, reverb and 3482 presets"
+authors = ["Nick Dowell", "Brian", "Sebastien Cevey", "Taybin Rutkin", "Patrik"]
+license = "GPL-2.0-or-later"
+homepage = "https://amsynth.github.io/"
+
+[upstream]
+repository = "https://github.com/amsynth/amsynth"
+commit = "815953f0aa1154d2b836101995c3968558baf11e"
+changes = "Built for WebAssembly as a JUCE plugin, with the editor as a separate web module, tuning files kept in the project, repairs for damaged files and hanging notes, and without MTS-ESP, program changes by MIDI and assigning MIDI controllers."
+
+[[component]]
+name = "Freeverb"
+license = "LicenseRef-Public-Domain"
+copyright = ["Written by Jezar at Dreampoint, June 2000. This code is public domain."]
+note = "changed by amsynth, and by this port: muting clears everything"
+paths = ["external/freeverb"]
+
+[[component]]
+name = "seq24, the names of the MIDI controllers"
+license = "GPL-2.0-or-later"
+copyright = ["The seq24 project"]
+paths = ["external/seq24"]
+
+[[component]]
+name = "amsynth skin, logo and presets"
+kind = "artwork"
+license = "GPL-2.0-or-later"
+copyright = ["Nick Dowell, Brian, Sebastien Cevey, Taybin Rutkin, Patrik and contributors"]
+note = "the original's default skin and its 28 banks"
+paths = ["data/skins/default", "data/banks"]

@@ -187,7 +187,9 @@ static inline float randf()
 void 
 Oscillator::doRandom(float *buffer, int nFrames)
 {
-    int period = (int) (rate / mFrequency.getFinalValue());
+    // At 0 Hz the value is held. The conversion of infinity depends on the processor.
+    const float periodf = rate / mFrequency.getFinalValue();
+    int period = periodf < 2147483520.f ? (int) periodf : INT_MAX;
     for (int i = 0; i < nFrames; i++) {
 	if (random_count > period) {
 	    random_count = 0;
