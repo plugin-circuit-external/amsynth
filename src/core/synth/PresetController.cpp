@@ -494,6 +494,8 @@ void PresetController::rescanPresetBanks()
 
 bool PresetController::createUserBank(const std::string &name)
 {
+	if (name.empty() || name[0] == '.')
+		return false; // would get no name in the menu
 	auto path = filesystem::get().user_banks + "/" + name + ".bank";
 	if (std::ifstream(path, std::ios::in).is_open())
 		return false;

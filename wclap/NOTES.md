@@ -25,7 +25,7 @@ the module and shared between its instances. JUCE's system font is DejaVu Sans h
   crashed, hung or silenced the original.
 - System messages of MIDI are left out: their data was read as notes. "Reset all controllers" (CC 121) lets go of the sustain pedal.
 - "All sound off" and a reset clear the whole reverb.
-- Creating a bank loaded the current preset again, with everything changed since lost.
+- Creating a bank loaded the current preset again, with everything changed since lost. A bank needs a name now, one without mixed up the menu.
 - Nothing is allocated while playing.
 
 ## What differs from the original
