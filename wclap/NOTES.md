@@ -33,7 +33,8 @@ the module and shared between its instances. JUCE's system font is DejaVu Sans h
 - No MTS-ESP: it needs a library outside the plugin.
 - The menu to assign MIDI controllers is only in the original's standalone version. The default assignment works: CC 1, 5, 7, 71 to 75, 91.
 - An LFO with sample & hold and a speed of 0 Hz holds its value, as on ARM. On Intel the original takes a new one with every sample.
-- The noise comes from 32-bit random numbers, as in the original's Windows version.
+- The noise comes from 32-bit random numbers, as in the original's Windows version. Their generator (`src/core/synth/NoiseSource.h`) is
+  written anew from a specification, as the original's came from the internet without a licence.
 - The reverb is made for at most 192 kHz, above that it gets smaller.
 
 Some presets are named after instruments of others. The names only describe the sound.

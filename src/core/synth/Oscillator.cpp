@@ -20,6 +20,7 @@
  */
 
 #include "Oscillator.h"
+#include "NoiseSource.h"
 
 #include <algorithm>
 #include <cassert>
@@ -173,15 +174,10 @@ Oscillator::doSaw(float *buffer, int nFrames)
 #endif
 }
 
-static const float kTwoOverUlongMax = 2.0f / (float)ULONG_MAX;
-
 static inline float randf()
 {
-	// Calculate pseudo-random 32 bit number based on linear congruential method.
-	// http://www.musicdsp.org/showone.php?id=59
-	static unsigned long random = 22222;
-	random = (random * 196314165) + 907633515;
-	return (float)random * kTwoOverUlongMax - 1.0f;
+	static amsynth_random::NoiseSource source; // one for all voices
+	return source.next();
 }
 
 void 
